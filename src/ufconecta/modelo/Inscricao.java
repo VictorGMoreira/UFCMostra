@@ -1,20 +1,29 @@
 package ufconecta.modelo;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
+import ufconecta.excecao.DadosInvalidosException;
 
 public class Inscricao {
     private final int id;
     private final Participante participante;
     private final Atividade atividade;
     private final LocalDateTime dataHora;
-    private boolean ativa = true;
+    private boolean ativa;
 
     public Inscricao(int id, Participante participante, Atividade atividade) {
+        this(id, participante, atividade, LocalDateTime.now(), true);
+    }
+
+    public Inscricao(int id, Participante participante, Atividade atividade,
+                     LocalDateTime dataHora, boolean ativa) {
+        if (participante == null || atividade == null || dataHora == null) {
+            throw new DadosInvalidosException("Informe participante, atividade e data da inscrição.");
+        }
         this.id = id;
-        this.participante = Objects.requireNonNull(participante);
-        this.atividade = Objects.requireNonNull(atividade);
-        this.dataHora = LocalDateTime.now();
+        this.participante = participante;
+        this.atividade = atividade;
+        this.dataHora = dataHora;
+        this.ativa = ativa;
     }
 
     public int getId() {
@@ -39,5 +48,11 @@ public class Inscricao {
 
     public boolean isAtiva() {
         return ativa;
+    }
+
+    @Override
+    public String toString() {
+        return "Inscrição #" + id + " - " + participante.getNome()
+                + " em " + atividade.getTitulo() + " (" + (ativa ? "ativa" : "cancelada") + ")";
     }
 }

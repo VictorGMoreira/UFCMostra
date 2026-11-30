@@ -34,3 +34,5 @@ java -cp out Sprint2Test
 A inscrição fica disponível nas atividades ativas com vagas, dentro do período quando configurado com `periodo-inscricao`. Cancelar uma atividade cancela as inscrições ativas e libera o reagendamento dos trabalhos da sessão. O histórico de inscrições e autorias restringe a remoção de participantes referenciados.
 
 Consulte o [diagrama UML da Sprint 2](docs/UML-Sprint2.md).
+
+O [enunciado original](docs/UFCMostra.pdf) e a [versão anterior do diagrama](docs/UFCMostraDiagrama_editavel.drawio.pdf) também estão disponíveis em `docs`.
