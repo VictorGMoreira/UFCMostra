@@ -1,12 +1,10 @@
 package ufconecta.ui;
 
-import java.io.InputStream;
-import java.io.PrintStream;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
@@ -17,19 +15,13 @@ import ufconecta.servico.MostraService;
 
 public class Terminal {
     private final MostraService mostra = new MostraService();
-    private final Scanner entrada;
-    private final PrintStream saida;
-
-    public Terminal(InputStream entrada, PrintStream saida) {
-        this.entrada = new Scanner(entrada);
-        this.saida = saida;
-    }
+    private final Scanner entrada = new Scanner(System.in);
 
     public void executar() {
-        saida.println("UFConecta");
+        System.out.println("UFConecta");
         ajuda();
         while (entrada.hasNextLine()) {
-            saida.print("> ");
+            System.out.print("> ");
             String comando = entrada.nextLine().trim();
             if (comando.equals("sair")) {
                 return;
@@ -37,7 +29,7 @@ public class Terminal {
             try {
                 executar(comando);
             } catch (UFConectaException | IllegalArgumentException | DateTimeException e) {
-                saida.println("Erro: " + e.getMessage());
+                System.out.println("Erro: " + e.getMessage());
             } catch (NoSuchElementException e) {
                 return;
             }
@@ -45,7 +37,7 @@ public class Terminal {
     }
 
     private void ajuda() {
-        saida.println("""
+        System.out.println("""
                 Edições: nova-edicao, edicoes
                 Atividades: nova-atividade, atividade, editar-atividade, cancelar-atividade,
                             remover-atividade, programacao, filtrar-atividades, palestrante
@@ -69,8 +61,12 @@ public class Terminal {
                         data("Fim"), ler("Descrição")));
                 sucesso();
             }
-            case "edicoes" -> mostra.getEvento().getEdicoes().forEach(e -> saida.printf(
-                    "%d | %s a %s | %s%n", e.getAno(), e.getDataInicio(), e.getDataFim(), e.getDescricao()));
+            case "edicoes" -> {
+                for (Edicao edicao : mostra.getEvento().getEdicoes()) {
+                    System.out.printf("%d | %s a %s | %s%n", edicao.getAno(), edicao.getDataInicio(),
+                            edicao.getDataFim(), edicao.getDescricao());
+                }
+            }
             case "nova-atividade" -> novaAtividade();
             case "atividade" -> exibir(atividade());
             case "editar-atividade" -> {
@@ -88,14 +84,22 @@ public class Terminal {
                 atividade.getEdicao().removerAtividade(atividade);
                 sucesso();
             }
-            case "programacao" -> mostra.programacao(inteiro("Ano"),
-                    ler("Ordenar por data, horario, modalidade ou local")).forEach(this::exibir);
+            case "programacao" -> {
+                int ano = inteiro("Ano");
+                String criterio = ler("Ordenar por data, horario, modalidade ou local");
+                for (Atividade atividade : mostra.programacao(ano, criterio)) {
+                    exibir(atividade);
+                }
+            }
             case "filtrar-atividades" -> {
                 Edicao edicao = mostra.buscarEdicao(inteiro("Ano"));
                 String tipo = ler("Modalidade (vazio para todas)");
                 List<Atividade> atividades = edicao.listarAtividades(data("De"), data("Até"));
-                atividades.stream().filter(a -> tipo.isEmpty() || tipo.equalsIgnoreCase(a.getTipo()))
-                        .forEach(this::exibir);
+                for (Atividade atividade : atividades) {
+                    if (tipo.isEmpty() || tipo.equalsIgnoreCase(atividade.getTipo())) {
+                        exibir(atividade);
+                    }
+                }
             }
             case "palestrante" -> {
                 Atividade a = atividade();
@@ -104,8 +108,12 @@ public class Terminal {
                 sucesso();
             }
             case "novo-participante" -> novoParticipante();
-            case "participantes" -> mostra.listarParticipantes().forEach(saida::println);
-            case "participante" -> saida.println(mostra.buscarParticipante(ler("Identificador")));
+            case "participantes" -> {
+                for (Participante item : mostra.listarParticipantes()) {
+                    System.out.println(item);
+                }
+            }
+            case "participante" -> System.out.println(mostra.buscarParticipante(ler("Identificador")));
             case "editar-participante" -> {
                 Participante p = mostra.buscarParticipante(ler("Identificador"));
                 p.atualizar(ler("Nome"), ler("E-mail"), ler("Curso"), ler("Unidade"));
@@ -124,29 +132,36 @@ public class Terminal {
             }
             case "inscrever" -> {
                 Inscricao i = mostra.inscrever(ler("Participante"), inteiro("Ano"), inteiro("Atividade"));
-                saida.println("Inscrição " + i.getId());
+                System.out.println("Inscrição " + i.getId());
             }
-            case "inscricoes" -> mostra.consultarInscricoes(ler("Participante")).forEach(i -> saida.printf(
-                    "%d | %s | %s%n", i.getId(), i.getAtividade().getTitulo(), i.isAtiva() ? "Ativa" : "Cancelada"));
+            case "inscricoes" -> {
+                for (Inscricao inscricao : mostra.consultarInscricoes(ler("Participante"))) {
+                    System.out.printf("%d | %s | %s%n", inscricao.getId(), inscricao.getAtividade().getTitulo(),
+                            inscricao.isAtiva() ? "Ativa" : "Cancelada");
+                }
+            }
             case "inscritos" -> {
                 Atividade a = atividade();
-                saida.println("Inscrições ativas: " + a.contarInscritos());
-                a.getInscricoes().stream().filter(Inscricao::isAtiva)
-                        .map(Inscricao::getParticipante).forEach(saida::println);
+                System.out.println("Inscrições ativas: " + a.contarInscritos());
+                for (Inscricao inscricao : a.getInscricoes()) {
+                    if (inscricao.isAtiva()) {
+                        System.out.println(inscricao.getParticipante());
+                    }
+                }
             }
             case "cancelar-inscricao" -> {
                 mostra.cancelarInscricao(inteiro("Inscrição"));
                 sucesso();
             }
             case "submeter" -> submeter();
-            case "trabalhos" -> mostra.trabalhos().forEach(this::exibirTrabalho);
+            case "trabalhos" -> exibirTrabalhos(mostra.trabalhos());
             case "trabalho" -> {
                 Trabalho t = trabalho();
                 exibirTrabalho(t);
-                saida.println("Resumo: " + t.getResumo());
-                saida.println("Área: " + t.getAreaTematica());
-                saida.println("Responsável: " + t.getAutorResponsavel());
-                saida.println("Autores: " + t.getAutores());
+                System.out.println("Resumo: " + t.getResumo());
+                System.out.println("Área: " + t.getAreaTematica());
+                System.out.println("Responsável: " + t.getAutorResponsavel());
+                System.out.println("Autores: " + t.getAutores());
             }
             case "coautor" -> {
                 trabalho().adicionarCoautor(mostra.buscarParticipante(ler("Coautor")), false);
@@ -160,12 +175,16 @@ public class Terminal {
                 trabalho().cancelar();
                 sucesso();
             }
-            case "por-autor" -> mostra.trabalhosPorAutor(ler("Autor")).forEach(this::exibirTrabalho);
-            case "por-situacao" -> mostra.trabalhosPorSituacao(ler("Situação")).forEach(this::exibirTrabalho);
-            case "por-avaliador" -> avaliador().listarTrabalhosAtribuidos().forEach(this::exibirTrabalho);
-            case "novo-avaliador" -> saida.println(mostra.cadastrarAvaliador(inteiro("Avaliador"), ler("Professor")));
-            case "avaliador" -> saida.println(avaliador());
-            case "avaliadores" -> mostra.listarAvaliadores().forEach(saida::println);
+            case "por-autor" -> exibirTrabalhos(mostra.trabalhosPorAutor(ler("Autor")));
+            case "por-situacao" -> exibirTrabalhos(mostra.trabalhosPorSituacao(ler("Situação")));
+            case "por-avaliador" -> exibirTrabalhos(avaliador().listarTrabalhosAtribuidos());
+            case "novo-avaliador" -> System.out.println(mostra.cadastrarAvaliador(inteiro("Avaliador"), ler("Professor")));
+            case "avaliador" -> System.out.println(avaliador());
+            case "avaliadores" -> {
+                for (Avaliador item : mostra.listarAvaliadores()) {
+                    System.out.println(item);
+                }
+            }
             case "remover-avaliador" -> {
                 mostra.removerAvaliador(inteiro("Avaliador"));
                 sucesso();
@@ -182,9 +201,12 @@ public class Terminal {
             }
             case "avaliacoes" -> {
                 Trabalho t = trabalho();
-                t.getAvaliacoes().forEach(a -> saida.println(a + " | " + a.getParecer()));
-                if (!t.getAvaliacoes().isEmpty()) {
-                    saida.println("Média: " + t.calcularMedia());
+                List<Avaliacao> avaliacoes = t.getAvaliacoes();
+                for (Avaliacao avaliacao : avaliacoes) {
+                    System.out.println(avaliacao + " | " + avaliacao.getParecer());
+                }
+                if (!avaliacoes.isEmpty()) {
+                    System.out.println("Média: " + t.calcularMedia());
                 }
             }
             case "resultado" -> {
@@ -203,12 +225,14 @@ public class Terminal {
             case "apresentacao" -> {
                 List<Apresentacao> sessoes = mostra.apresentacoes(trabalho());
                 if (sessoes.isEmpty()) {
-                    saida.println("Sem apresentação agendada.");
+                    System.out.println("Sem apresentação agendada.");
                 }
-                sessoes.forEach(this::exibir);
+                for (Apresentacao sessao : sessoes) {
+                    exibir(sessao);
+                }
             }
             case "" -> { }
-            default -> saida.println("Comando desconhecido. Digite ajuda.");
+            default -> System.out.println("Comando desconhecido. Digite ajuda.");
         }
     }
 
@@ -260,8 +284,12 @@ public class Terminal {
         String area = ler("Área temática");
         String responsavel = ler("Autor responsável");
         String coautores = ler("Coautores separados por vírgula (opcional)");
-        List<String> ids = coautores.isEmpty() ? List.of()
-                : Arrays.stream(coautores.split(",", -1)).map(String::trim).toList();
+        List<String> ids = new ArrayList<>();
+        if (!coautores.isEmpty()) {
+            for (String coautor : coautores.split(",", -1)) {
+                ids.add(coautor.trim());
+            }
+        }
         exibirTrabalho(mostra.submeter(ano, id, titulo, resumo, area, responsavel, ids));
     }
 
@@ -285,25 +313,33 @@ public class Terminal {
     }
 
     private void exibir(Atividade a) {
-        saida.printf("#%d | %s | %s %s–%s | %s | %d/%d inscritos%s%n", a.getId(), a.getResumo(),
+        System.out.printf("#%d | %s | %s %s–%s | %s | %d/%d inscritos%s%n", a.getId(), a.getResumo(),
                 a.getData(), a.getHoraInicio(), a.getHoraFim(), a.getLocal(), a.contarInscritos(),
                 a.getVagas(), a.isCancelada() ? " | Cancelada" : "");
-        a.getPalestrantes().forEach(p -> saida.println("  Palestrante: " + p));
+        for (Palestrante palestrante : a.getPalestrantes()) {
+            System.out.println("  Palestrante: " + palestrante);
+        }
         if (a instanceof Apresentacao sessao && !a.isCancelada()) {
-            sessao.getTrabalhos().forEach(this::exibirTrabalho);
+            exibirTrabalhos(sessao.getTrabalhos());
+        }
+    }
+
+    private void exibirTrabalhos(List<Trabalho> trabalhos) {
+        for (Trabalho trabalho : trabalhos) {
+            exibirTrabalho(trabalho);
         }
     }
 
     private void exibirTrabalho(Trabalho t) {
-        saida.printf("%d #%d | %s | %s%n", t.getEdicao().getAno(), t.getId(), t.getTitulo(), t.getSituacao());
+        System.out.printf("%d #%d | %s | %s%n", t.getEdicao().getAno(), t.getId(), t.getTitulo(), t.getSituacao());
     }
 
     private void sucesso() {
-        saida.println("OK");
+        System.out.println("OK");
     }
 
     private String ler(String rotulo) {
-        saida.println(rotulo + ":");
+        System.out.println(rotulo + ":");
         return entrada.nextLine().trim();
     }
 

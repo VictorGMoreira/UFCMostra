@@ -16,9 +16,13 @@ public class Evento {
     }
 
     public void adicionarEdicao(Edicao edicao) {
-        if (edicao == null || edicoes.stream().anyMatch(e ->
-                e.getAno() == edicao.getAno() || e.getId() == edicao.getId())) {
+        if (edicao == null) {
             throw new RegraNegocioException("Edição inválida ou duplicada.");
+        }
+        for (Edicao cadastrada : edicoes) {
+            if (cadastrada.getAno() == edicao.getAno() || cadastrada.getId() == edicao.getId()) {
+                throw new RegraNegocioException("Edição inválida ou duplicada.");
+            }
         }
         edicoes.add(edicao);
     }

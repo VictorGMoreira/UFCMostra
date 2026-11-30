@@ -98,7 +98,9 @@ public abstract class Atividade {
 
     public void cancelar() {
         this.cancelada = true;
-        inscricoes.forEach(Inscricao::cancelar);
+        for (Inscricao inscricao : inscricoes) {
+            inscricao.cancelar();
+        }
     }
 
     public boolean isCancelada() {
@@ -135,9 +137,12 @@ public abstract class Atividade {
         if (inscricao == null || inscricao.getAtividade() != this || !inscricao.isAtiva()) {
             throw new DadosInvalidosException("Inscrição inválida para esta atividade.");
         }
-        if (inscricoes.stream().anyMatch(i -> i.getId() == inscricao.getId()
-                || (i.isAtiva() && i.getParticipante().equals(inscricao.getParticipante())))) {
-            throw new RegraNegocioException("Identificador ou inscrição ativa duplicada.");
+        for (Inscricao cadastrada : inscricoes) {
+            boolean mesmoId = cadastrada.getId() == inscricao.getId();
+            boolean mesmoParticipante = cadastrada.getParticipante().equals(inscricao.getParticipante());
+            if (mesmoId || (cadastrada.isAtiva() && mesmoParticipante)) {
+                throw new RegraNegocioException("Identificador ou inscrição ativa duplicada.");
+            }
         }
         LocalDateTime dataHora = inscricao.getDataHora();
         if (inicioInscricoes != null

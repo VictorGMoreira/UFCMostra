@@ -1,14 +1,9 @@
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import ufconecta.excecao.*;
 import ufconecta.modelo.*;
 import ufconecta.servico.MostraService;
-import ufconecta.ui.Terminal;
 
 public class Sprint2Test {
     private static final LocalDate DATA = LocalDate.of(2030, 6, 10);
@@ -18,7 +13,6 @@ public class Sprint2Test {
     public static void main(String[] args) {
         testarInscricoes();
         testarSubmissaoEAvaliacao();
-        testarTerminal();
         System.out.println("Testes da Sprint 2 aprovados.");
     }
 
@@ -118,28 +112,6 @@ public class Sprint2Test {
         cancelado.editar("Novo título", "Novo resumo", "TI");
         cancelado.cancelar();
         esperar(RegraNegocioException.class, () -> cancelado.editar("Título", "Resumo", "TI"));
-    }
-
-    private static void testarTerminal() {
-        String comandos = """
-                trabalho
-                2030
-                99
-                nova-edicao
-                2030
-                2030-06-10
-                2030-06-11
-                Edição de teste
-                edicoes
-                sair
-                """;
-        var resultado = new ByteArrayOutputStream();
-        var entrada = new ByteArrayInputStream(comandos.getBytes(StandardCharsets.UTF_8));
-        new Terminal(entrada, new PrintStream(resultado, true, StandardCharsets.UTF_8)).executar();
-        String texto = resultado.toString(StandardCharsets.UTF_8);
-        verificar(texto.contains("Erro: Edição inexistente: 2030")
-                && texto.contains("2030 | 2030-06-10 a 2030-06-11 | Edição de teste"),
-                "Terminal retoma após um erro");
     }
 
     private static void esperar(Class<? extends RuntimeException> tipo, Runnable acao) {

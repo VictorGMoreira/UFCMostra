@@ -3,6 +3,7 @@ package ufconecta.modelo;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import ufconecta.excecao.RegraNegocioException;
 
@@ -19,12 +20,11 @@ public class Apresentacao extends Atividade {
                 || getEdicao() != trabalho.getEdicao() || isCancelada()) {
             throw new RegraNegocioException("A sessão ativa só aceita trabalhos aprovados da mesma edição.");
         }
-        boolean jaAgendado = getEdicao().listarAtividades().stream()
-                .filter(Apresentacao.class::isInstance)
-                .map(Apresentacao.class::cast)
-                .anyMatch(sessao -> !sessao.isCancelada() && sessao.trabalhos.contains(trabalho));
-        if (jaAgendado) {
-            throw new RegraNegocioException("O trabalho já tem uma apresentação ativa.");
+        for (Atividade atividade : getEdicao().listarAtividades()) {
+            if (atividade instanceof Apresentacao sessao && !sessao.isCancelada()
+                    && sessao.trabalhos.contains(trabalho)) {
+                throw new RegraNegocioException("O trabalho já tem uma apresentação ativa.");
+            }
         }
         trabalhos.add(trabalho);
     }
@@ -34,7 +34,7 @@ public class Apresentacao extends Atividade {
     }
 
     public List<Trabalho> getTrabalhos() {
-        return List.copyOf(trabalhos);
+        return Collections.unmodifiableList(new ArrayList<>(trabalhos));
     }
 
     @Override

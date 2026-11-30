@@ -11,6 +11,7 @@ mkdir -p out
 javac -encoding UTF-8 -d out $(find src tests -name '*.java')
 java -cp out Main
 java -cp out Sprint2Test
+bash tests/testar-terminal.sh out
 ```
 
 No PowerShell:

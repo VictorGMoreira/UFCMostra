@@ -32,9 +32,13 @@ public class Edicao {
         if (atividade == null || !contemData(atividade.getData())) {
             throw new DadosInvalidosException("Atividade inválida ou fora do período da edição.");
         }
-        if (atividade.getEdicao() != null
-                || atividades.stream().anyMatch(a -> a.getId() == atividade.getId())) {
+        if (atividade.getEdicao() != null) {
             throw new RegraNegocioException("Atividade já cadastrada.");
+        }
+        for (Atividade cadastrada : atividades) {
+            if (cadastrada.getId() == atividade.getId()) {
+                throw new RegraNegocioException("Atividade já cadastrada.");
+            }
         }
         atividades.add(atividade);
         atividade.vincularEdicao(this);
@@ -54,8 +58,10 @@ public class Edicao {
         if (trabalhos.contains(trabalho)) {
             return;
         }
-        if (trabalhos.stream().anyMatch(t -> t.getId() == trabalho.getId())) {
-            throw new RegraNegocioException("Identificador de trabalho já cadastrado.");
+        for (Trabalho cadastrado : trabalhos) {
+            if (cadastrado.getId() == trabalho.getId()) {
+                throw new RegraNegocioException("Identificador de trabalho já cadastrado.");
+            }
         }
         trabalhos.add(trabalho);
     }
