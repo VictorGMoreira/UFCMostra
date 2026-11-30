@@ -42,7 +42,8 @@ public class Trabalho {
 
     // Cria o trabalho já como SUBMETIDO e o registra na edição
     public Trabalho(int id, String titulo, String resumo,
-                    String areaTematica, Edicao edicao) {
+                    String areaTematica, Edicao edicao,
+                    Participante responsavel, List<Participante> coautores) {
         validar(titulo, resumo, areaTematica);
         if (edicao == null) {
             throw new DadosInvalidosException("Edição é obrigatória.");
@@ -53,6 +54,14 @@ public class Trabalho {
         this.areaTematica = areaTematica.trim();
         this.edicao = edicao;
         this.situacao = SUBMETIDO;
+
+        if (coautores == null) {
+            throw new DadosInvalidosException("Informe a lista de coautores, mesmo que vazia.");
+        }
+        adicionarAutorInterno(responsavel, true);
+        for (Participante coautor : coautores) {
+            adicionarAutorInterno(coautor, false);
+        }
 
         // Mantém os dois lados da relação consistentes: a edição passa a
         // conhecer este trabalho (Edicao.adicionarTrabalho ignora repetidos).
@@ -168,6 +177,9 @@ public class Trabalho {
         }
         if (!situacao.equals(SUBMETIDO) && !situacao.equals(EM_AVALIACAO)) {
             throw new RegraNegocioException("Trabalho não aceita avaliadores na situação " + situacao + ".");
+        }
+        if (getAutorResponsavel() == null) {
+            throw new RegraNegocioException("Informe o autor responsável antes de avaliar.");
         }
         // Conflito de interesse: professor não avalia o próprio trabalho
         if (temAutor(avaliador.getProfessor())) {

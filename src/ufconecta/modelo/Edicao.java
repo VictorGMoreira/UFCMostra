@@ -3,6 +3,8 @@ package ufconecta.modelo;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import ufconecta.excecao.DadosInvalidosException;
+import ufconecta.excecao.RegraNegocioException;
 
 public class Edicao {
     private int id;
@@ -14,6 +16,9 @@ public class Edicao {
     private List<Trabalho> trabalhos;
 
     public Edicao(int id, int ano, LocalDate dataInicio, LocalDate dataFim, String descricao) {
+        if (dataInicio == null || dataFim == null || dataFim.isBefore(dataInicio)) {
+            throw new DadosInvalidosException("Período da edição inválido.");
+        }
         this.id = id;
         this.ano = ano;
         this.dataInicio = dataInicio;
@@ -24,22 +29,35 @@ public class Edicao {
     }
 
     public void adicionarAtividade(Atividade atividade) {
-        if (atividade != null && atividade.getEdicao() == null) {
-            this.atividades.add(atividade);
-            atividade.vincularEdicao(this);
+        if (atividade == null || !contemData(atividade.getData())) {
+            throw new DadosInvalidosException("Atividade inválida ou fora do período da edição.");
         }
+        if (atividade.getEdicao() != null
+                || atividades.stream().anyMatch(a -> a.getId() == atividade.getId())) {
+            throw new RegraNegocioException("Atividade já cadastrada.");
+        }
+        atividades.add(atividade);
+        atividade.vincularEdicao(this);
     }
 
     public void removerAtividade(Atividade atividade) {
-        if (this.atividades.remove(atividade)) {
+        if (atividades.remove(atividade)) {
+            atividade.cancelar();
             atividade.vincularEdicao(null);
         }
     }
 
     public void adicionarTrabalho(Trabalho trabalho) {
-        if (trabalho != null && trabalho.getEdicao() == this && !trabalhos.contains(trabalho)) {
-            this.trabalhos.add(trabalho);
+        if (trabalho == null || trabalho.getEdicao() != this) {
+            throw new DadosInvalidosException("Trabalho de outra edição ou inválido.");
         }
+        if (trabalhos.contains(trabalho)) {
+            return;
+        }
+        if (trabalhos.stream().anyMatch(t -> t.getId() == trabalho.getId())) {
+            throw new RegraNegocioException("Identificador de trabalho já cadastrado.");
+        }
+        trabalhos.add(trabalho);
     }
 
     public boolean contemData(LocalDate data) {

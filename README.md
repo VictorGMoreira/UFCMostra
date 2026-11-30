@@ -1,0 +1,36 @@
+# UFConecta
+
+Sistema de gestão dos Encontros Universitários da UFC. A entrega da Sprint 2 usa o terminal e guarda os registros em memória durante a execução.
+
+## Executar e testar
+
+Use um JDK 21 ou posterior. No IntelliJ, configure o SDK do projeto e execute `Main` ou `Sprint2Test`. Pelo terminal, na raiz do projeto:
+
+```bash
+mkdir -p out
+javac -encoding UTF-8 -d out $(find src tests -name '*.java')
+java -cp out Main
+java -cp out Sprint2Test
+```
+
+No PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force out | Out-Null
+javac -encoding UTF-8 -d out (Get-ChildItem src,tests -Recurse -Filter *.java).FullName
+java -cp out Main
+java -cp out Sprint2Test
+```
+
+## Demonstrar a Sprint 2
+
+1. Cadastre uma edição com `nova-edicao`, uma sessão `nova-atividade` de modalidade 4 e participantes, incluindo um autor e um professor distinto.
+2. Use `inscrever` e `inscritos` para conferir a inscrição. O sistema impede duplicidade e respeita o limite de vagas.
+3. Use `submeter` com o identificador do autor responsável. Você pode informar coautores separados por vírgula.
+4. Use `novo-avaliador`, `atribuir`, `avaliar` e `avaliacoes`. Cada avaliador atribuído pode registrar uma nota de 0 a 10 com parecer. O autor de um trabalho fica impedido de avaliá-lo.
+5. Use `resultado` quando todas as avaliações estiverem registradas. A média mínima para aprovação é 7,0. Consulte por autor, avaliador ou situação.
+6. Use `agendar` para vincular o trabalho aprovado a uma sessão ativa da mesma edição. Confira com `apresentacao` e consulte `programacao` por data, horário, modalidade ou local.
+
+A inscrição fica disponível nas atividades ativas com vagas, dentro do período quando configurado com `periodo-inscricao`. Cancelar uma atividade cancela as inscrições ativas e libera o reagendamento dos trabalhos da sessão. O histórico de inscrições e autorias restringe a remoção de participantes referenciados.
+
+Consulte o [diagrama UML da Sprint 2](docs/UML-Sprint2.md).

@@ -2,6 +2,7 @@ package ufconecta.modelo;
 
 import java.util.ArrayList;
 import java.util.List;
+import ufconecta.excecao.RegraNegocioException;
 
 public class Evento {
     private String nome;
@@ -15,9 +16,11 @@ public class Evento {
     }
 
     public void adicionarEdicao(Edicao edicao) {
-        if (edicao != null && !this.edicoes.contains(edicao)) {
-            this.edicoes.add(edicao);
+        if (edicao == null || edicoes.stream().anyMatch(e ->
+                e.getAno() == edicao.getAno() || e.getId() == edicao.getId())) {
+            throw new RegraNegocioException("Edição inválida ou duplicada.");
         }
+        edicoes.add(edicao);
     }
 
     public Edicao buscarEdicao(int ano) {

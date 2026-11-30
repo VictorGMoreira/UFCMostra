@@ -1,9 +1,12 @@
 package ufconecta.modelo;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import ufconecta.excecao.DadosInvalidosException;
+import ufconecta.excecao.RegraNegocioException;
 
 public abstract class Atividade {
     private int id;
@@ -15,6 +18,8 @@ public abstract class Atividade {
     private LocalTime horaFim;
     private int vagas;
     private boolean cancelada;
+    private LocalDateTime inicioInscricoes;
+    private LocalDateTime fimInscricoes;
     private Edicao edicao;
     private final List<Inscricao> inscricoes;
     private final List<Palestrante> palestrantes;
@@ -22,6 +27,7 @@ public abstract class Atividade {
     // Construtor de Atividade
     protected Atividade(int id, String titulo, String descricao, String local, LocalDate data,
                         LocalTime horaInicio, LocalTime horaFim, int vagas) {
+        validarDados(titulo, local, data, horaInicio, horaFim, vagas);
         this.id = id;
         this.titulo = titulo;
         this.descricao = descricao;
@@ -62,6 +68,16 @@ public abstract class Atividade {
 
     public void editar(String titulo, String descricao, String local, LocalDate data,
                        LocalTime horaInicio, LocalTime horaFim, int vagas) {
+        validarDados(titulo, local, data, horaInicio, horaFim, vagas);
+        if (cancelada || vagas < contarInscritos()) {
+            throw new RegraNegocioException("Atividade cancelada ou capacidade inferior às inscrições ativas.");
+        }
+        if (fimInscricoes != null && fimInscricoes.isAfter(data.atTime(horaInicio))) {
+            throw new RegraNegocioException("A atividade não pode começar antes do fim das inscrições.");
+        }
+        if (edicao != null && !edicao.contemData(data)) {
+            throw new RegraNegocioException("Data fora do período da edição.");
+        }
         this.titulo = titulo;
         this.descricao = descricao;
         this.local = local;
@@ -71,8 +87,18 @@ public abstract class Atividade {
         this.vagas = vagas;
     }
 
+    private static void validarDados(String titulo, String local, LocalDate data,
+                                     LocalTime inicio, LocalTime fim, int vagas) {
+        if (titulo == null || titulo.isBlank() || local == null || local.isBlank()
+                || data == null || inicio == null || fim == null || !inicio.isBefore(fim)
+                || vagas < 0) {
+            throw new DadosInvalidosException("Informe título, local, data, horários válidos e vagas não negativas.");
+        }
+    }
+
     public void cancelar() {
         this.cancelada = true;
+        inscricoes.forEach(Inscricao::cancelar);
     }
 
     public boolean isCancelada() {
@@ -96,11 +122,32 @@ public abstract class Atividade {
                 && horaInicio.isBefore(outra.horaFim) && outra.horaInicio.isBefore(horaFim);
     }
 
-    public void adicionarInscricao(Inscricao inscricao) {
-        if (inscricao != null && inscricao.getAtividade() == this && inscricao.isAtiva()
-                && !inscricoes.contains(inscricao) && temVagas()) {
-            inscricoes.add(inscricao);
+    public void definirPeriodoInscricoes(LocalDateTime inicio, LocalDateTime fim) {
+        if (inicio == null || fim == null || !inicio.isBefore(fim)
+                || fim.isAfter(data.atTime(horaInicio))) {
+            throw new DadosInvalidosException("As inscrições devem terminar até o início da atividade.");
         }
+        inicioInscricoes = inicio;
+        fimInscricoes = fim;
+    }
+
+    public void adicionarInscricao(Inscricao inscricao) {
+        if (inscricao == null || inscricao.getAtividade() != this || !inscricao.isAtiva()) {
+            throw new DadosInvalidosException("Inscrição inválida para esta atividade.");
+        }
+        if (inscricoes.stream().anyMatch(i -> i.getId() == inscricao.getId()
+                || (i.isAtiva() && i.getParticipante().equals(inscricao.getParticipante())))) {
+            throw new RegraNegocioException("Identificador ou inscrição ativa duplicada.");
+        }
+        LocalDateTime dataHora = inscricao.getDataHora();
+        if (inicioInscricoes != null
+                && (dataHora.isBefore(inicioInscricoes) || !dataHora.isBefore(fimInscricoes))) {
+            throw new RegraNegocioException("Fora do período de inscrição.");
+        }
+        if (!temVagas()) {
+            throw new RegraNegocioException("Atividade cancelada ou sem vagas.");
+        }
+        inscricoes.add(inscricao);
     }
 
     public void removerInscricao(Inscricao inscricao) {

@@ -34,6 +34,9 @@ public class Avaliacao {
             throw new DadosInvalidosException(
                 "Nota deve estar entre " + NOTA_MIN + " e " + NOTA_MAX + ".");
         }
+        if (parecer == null || parecer.isBlank()) {
+            throw new DadosInvalidosException("Informe o parecer.");
+        }
         this.id = id;
         this.trabalho = trabalho;
         this.avaliador = avaliador;
