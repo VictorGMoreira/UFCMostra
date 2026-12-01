@@ -1,5 +1,5 @@
 package ufconecta.modelo;
-
+//VICTOR
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -8,8 +8,6 @@ import java.util.List;
 import ufconecta.excecao.DadosInvalidosException;
 import ufconecta.excecao.RegraNegocioException;
 
-// Classe abstrata que reúne os dados e as regras compartilhados pelas modalidades.
-// Cada atividade criada é uma instância de uma subclasse, como Palestra ou Oficina.
 public abstract class Atividade {
     private int id;
     private String titulo;
@@ -20,16 +18,12 @@ public abstract class Atividade {
     private LocalTime horaFim;
     private int vagas;
     private boolean cancelada;
-    // Guarda a janela de inscrição. Os dois campos ficam nulos até o período ser definido.
     private LocalDateTime inicioInscricoes;
     private LocalDateTime fimInscricoes;
-    // Guarda a edição responsável pelo cadastro. Uma atividade recém-criada ainda não tem esse vínculo.
     private Edicao edicao;
-    // As referências das listas são fixas, mas os métodos podem adicionar e remover elementos.
     private final List<Inscricao> inscricoes;
     private final List<Palestrante> palestrantes;
 
-    // As subclasses chamam este construtor com super para validar e inicializar os dados comuns.
     protected Atividade(int id, String titulo, String descricao, String local, LocalDate data,
                         LocalTime horaInicio, LocalTime horaFim, int vagas) {
         validarDados(titulo, local, data, horaInicio, horaFim, vagas);
