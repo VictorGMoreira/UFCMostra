@@ -1,5 +1,8 @@
 package ufconecta.ui;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -11,13 +14,65 @@ import java.util.Scanner;
 import ufconecta.excecao.DadosInvalidosException;
 import ufconecta.excecao.UFConectaException;
 import ufconecta.modelo.*;
+import ufconecta.persistencia.Armazenamento;
+import ufconecta.persistencia.PersistenciaException;
 import ufconecta.servico.MostraService;
 
 public class Terminal {
     // Victor: Foi o jeito que eu achei para salvar os cadastros na memória.
-    private final MostraService mostra = new MostraService();
+    private final MostraService mostra;
+    // Arquivo onde os dados são salvos e de onde são recarregados na abertura
+    private final Path arquivo;
+    private boolean salvamentoBloqueado;
     // Victor: Lê as entradas
     private final Scanner entrada = new Scanner(System.in);
+
+    public Terminal() {
+        this(Path.of("ufconecta-dados.txt"));
+    }
+
+    // Carrega os dados salvos, se houver. Primeira execução: começa vazio.
+    // Arquivo inválido: é renomeado (não é apagado nem sobrescrito) e o programa começa vazio.
+    public Terminal(Path arquivo) {
+        this.arquivo = arquivo;
+        MostraService carregado = null;
+        if (!Armazenamento.existe(arquivo)) {
+            System.out.println("Nenhum arquivo de dados encontrado. Começando vazio: " + arquivo);
+        } else {
+            try {
+                carregado = Armazenamento.carregar(arquivo);
+                System.out.println("Dados carregados de " + arquivo);
+            } catch (PersistenciaException e) {
+                System.out.println("Erro ao carregar os dados: " + e.getMessage());
+                guardarArquivoInvalido();
+            }
+        }
+        this.mostra = (carregado != null) ? carregado : new MostraService();
+    }
+
+    private void guardarArquivoInvalido() {
+        Path copia = arquivo.resolveSibling(arquivo.getFileName() + ".invalido-" + System.currentTimeMillis());
+        try {
+            Files.move(arquivo, copia);
+            System.out.println("O arquivo problemático foi guardado em " + copia + ". Começando vazio.");
+        } catch (IOException e) {
+            salvamentoBloqueado = true;
+            System.out.println("Não foi possível guardar o arquivo problemático (" + e.getMessage()
+                    + "). O salvamento foi bloqueado para preservar o arquivo.");
+        }
+    }
+
+    // Falha ao salvar não derruba o programa: avisa e continua com os dados em memória
+    private void salvar() {
+        if (salvamentoBloqueado) {
+            return;
+        }
+        try {
+            Armazenamento.salvar(mostra, arquivo);
+        } catch (PersistenciaException e) {
+            System.out.println("Aviso: " + e.getMessage() + " (os dados continuam na memória).");
+        }
+    }
 
     // Victor:Exibe a ajuda e mantém o terminal rodando até receber sair ou chegar ao fim da entrada.
     public void executar() {
@@ -28,11 +83,16 @@ public class Terminal {
             System.out.print("> ");
             String comando = entrada.nextLine().trim();
             if (comando.equals("sair")) {
+                salvar();
                 return;
             }
             // Victor:Se o comnando sair errado, só anula o comando atual
             try {
                 executar(comando);
+                // Salva depois de cada comando bem-sucedido, para não perder dados se o programa fechar
+                if (!comando.isEmpty() && !comando.equals("ajuda")) {
+                    salvar();
+                }
             } catch (UFConectaException | IllegalArgumentException | DateTimeException e) {
                 System.out.println("Erro: " + e.getMessage());
             // Victor:Se a entrada acabar no meio de uma operação, encerra a sessão.
@@ -55,6 +115,7 @@ public class Terminal {
                            cancelar-trabalho, por-autor, por-situacao, por-avaliador
                 Avaliação: novo-avaliador, avaliador, avaliadores, remover-avaliador, atribuir, avaliar, avaliacoes, resultado
                 Apresentações: agendar, desagendar, apresentacao
+                Certificados: presenca, emitir-certificados, certificado-trabalho, certificado-avaliador, certificados
                 Digite ajuda ou sair.
                 """);
     }
@@ -241,6 +302,34 @@ public class Terminal {
                 }
                 for (Apresentacao sessao : sessoes) {
                     exibir(sessao);
+                }
+            }
+            case "presenca" -> {
+                mostra.registrarPresenca(inteiro("Inscrição"));
+                sucesso();
+            }
+            case "emitir-certificados" -> {
+                List<Certificado> emitidos = mostra.emitirCertificados(inteiro("Ano"), inteiro("Atividade"));
+                emitidos.forEach(c -> System.out.println(c));
+                System.out.println(emitidos.size() + " certificado(s) emitido(s).");
+            }
+            case "certificado-trabalho" -> {
+                List<Certificado> emitidos = mostra.emitirCertificadosTrabalho(inteiro("Ano"), inteiro("Trabalho"));
+                emitidos.forEach(c -> System.out.println(c));
+                System.out.println(emitidos.size() + " certificado(s) emitido(s).");
+            }
+            case "certificado-avaliador" -> {
+                Certificado c = mostra.emitirCertificadoAvaliador(inteiro("Avaliador"), inteiro("Ano"));
+                System.out.println(c);
+                System.out.println(c.getTexto());
+            }
+            case "certificados" -> {
+                String email = ler("E-mail (vazio para todos)");
+                List<Certificado> lista = email.isEmpty() ? mostra.listarCertificados()
+                        : mostra.consultarCertificados(email);
+                for (Certificado c : lista) {
+                    System.out.println(c);
+                    System.out.println("  " + c.getTexto());
                 }
             }
             case "" -> { }

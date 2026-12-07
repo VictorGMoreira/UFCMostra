@@ -12,7 +12,7 @@ import ufconecta.excecao.RegraNegocioException;
  * Guarda os trabalhos atribuídos a ele e as avaliações que já fez.
  * Dois Avaliador do mesmo professor são considerados o mesmo.
  */
-public class Avaliador {
+public class Avaliador implements Certificavel {
 
     private int id;
     private Professor professor;
@@ -29,6 +29,11 @@ public class Avaliador {
 
     // Avalia um trabalho que foi atribuído a este avaliador
     public Avaliacao avaliar(Trabalho trabalho, double nota, String parecer) {
+        return avaliar(trabalho, nota, parecer, null);
+    }
+
+    // Sobrecarga com a data da avaliação (null = hoje); usada ao recarregar dados salvos
+    public Avaliacao avaliar(Trabalho trabalho, double nota, String parecer, java.time.LocalDate data) {
         if (trabalho == null) {
             throw new DadosInvalidosException("Trabalho é obrigatório.");
         }
@@ -37,7 +42,7 @@ public class Avaliador {
         }
         // O construtor de Avaliacao valida a nota (0 a 10)
         Avaliacao avaliacao = new Avaliacao(
-            avaliacoes.size() + 1, trabalho, this, nota, parecer
+            avaliacoes.size() + 1, trabalho, this, nota, parecer, data
         );
         // Ordem importa: o Trabalho valida primeiro. Se recusar (já avaliou,
         // cancelado...), lança exceção aqui e nada fica gravado neste avaliador.
@@ -74,6 +79,16 @@ public class Avaliador {
     public int getId() { return id; }
     public Professor getProfessor() { return professor; }
     public List<Avaliacao> getAvaliacoes() { return new ArrayList<>(avaliacoes); }
+
+    // Implementação de Certificavel
+    @Override
+    public String getNomeCertificado() { return professor.getNome(); }
+
+    @Override
+    public String getPapelCertificado() { return "Avaliador"; }
+
+    @Override
+    public String getEmailCertificado() { return professor.getEmail(); }
 
     // Igualdade pelo professor (Participante.equals compara pelo id)
     @Override

@@ -8,7 +8,7 @@ import ufconecta.excecao.DadosInvalidosException;
  * Não é um Participante: o palestrante pode ser convidado externo à UFC.
  * Dois palestrantes com o mesmo e-mail são considerados o mesmo.
  */
-public class Palestrante {
+public class Palestrante implements Certificavel {
 
     private String nome;
     private String email;
@@ -56,6 +56,16 @@ public class Palestrante {
     public String getEmail() { return email; }
     public String getInstituicao() { return instituicao; }
     public String getMiniBio() { return miniBio; }
+
+    // Implementação de Certificavel
+    @Override
+    public String getNomeCertificado() { return nome; }
+
+    @Override
+    public String getPapelCertificado() { return "Palestrante"; }
+
+    @Override
+    public String getEmailCertificado() { return email; }
 
     // Igualdade pelo e-mail, ignorando maiúsculas/minúsculas
     @Override

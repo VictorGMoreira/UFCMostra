@@ -1,4 +1,3 @@
-
 package ufconecta.modelo;
 
 import java.util.Objects;
@@ -8,7 +7,7 @@ import ufconecta.excecao.DadosInvalidosException;
  * Classe abstrata que representa um participante do sistema.
  * Serve como base para classes como Estudante e Professor.
  */
-public abstract class Participante {
+public abstract class Participante implements Certificavel {
 
     // Identificador único do participante
     private String id;
@@ -116,6 +115,22 @@ public abstract class Participante {
     // Altera a unidade após validar o novo valor
     public void setUnidade(String unidade) {
         this.unidade = exigirTexto(unidade, "unidade");
+    }
+
+    // Implementação de Certificavel
+    @Override
+    public String getNomeCertificado() {
+        return nome;
+    }
+
+    @Override
+    public String getPapelCertificado() {
+        return getPapel();
+    }
+
+    @Override
+    public String getEmailCertificado() {
+        return email;
     }
 
     // Compara dois participantes utilizando seus identificadores

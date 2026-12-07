@@ -50,6 +50,8 @@ public abstract class Atividade {
     public LocalTime getHoraFim() {return horaFim;}
     public int getVagas() {return vagas;}
     public Edicao getEdicao() {return edicao;}
+    public LocalDateTime getInicioInscricoes() {return inicioInscricoes;}
+    public LocalDateTime getFimInscricoes() {return fimInscricoes;}
 
 
     // A classe Edicao usa este método para registrar ou desfazer a associação.
@@ -149,15 +151,7 @@ public abstract class Atividade {
         if (inscricao == null || inscricao.getAtividade() != this || !inscricao.isAtiva()) {
             throw new DadosInvalidosException("Inscrição inválida para esta atividade.");
         }
-        // Rejeita ID repetido ou outra inscrição ativa do mesmo participante.
-        // Uma inscrição cancelada não impede que o participante tente se inscrever de novo com outro ID.
-        for (Inscricao cadastrada : inscricoes) {
-            boolean mesmoId = cadastrada.getId() == inscricao.getId();
-            boolean mesmoParticipante = cadastrada.getParticipante().equals(inscricao.getParticipante());
-            if (mesmoId || (cadastrada.isAtiva() && mesmoParticipante)) {
-                throw new RegraNegocioException("Identificador ou inscrição ativa duplicada.");
-            }
-        }
+        validarDuplicidade(inscricao);
         // Quando há janela definida, a abertura conta como válida e o encerramento fica fora do período.
         LocalDateTime dataHora = inscricao.getDataHora();
         if (inicioInscricoes != null
@@ -169,6 +163,30 @@ public abstract class Atividade {
             throw new RegraNegocioException("Atividade cancelada ou sem vagas.");
         }
         inscricoes.add(inscricao);
+    }
+
+    // Recupera o estado salvo sem aplicar o período atual a inscrições históricas.
+    public void restaurarInscricao(Inscricao inscricao) {
+        if (inscricao == null || inscricao.getAtividade() != this) {
+            throw new DadosInvalidosException("Inscrição inválida para esta atividade.");
+        }
+        validarDuplicidade(inscricao);
+        if (inscricao.isAtiva() && !temVagas()) {
+            throw new RegraNegocioException("Atividade cancelada ou sem vagas.");
+        }
+        inscricoes.add(inscricao);
+    }
+
+    private void validarDuplicidade(Inscricao inscricao) {
+        // Rejeita ID repetido ou outra inscrição ativa do mesmo participante.
+        // Uma inscrição cancelada não impede que o participante tente se inscrever de novo com outro ID.
+        for (Inscricao cadastrada : inscricoes) {
+            boolean mesmoId = cadastrada.getId() == inscricao.getId();
+            boolean mesmoParticipante = cadastrada.getParticipante().equals(inscricao.getParticipante());
+            if (mesmoId || (inscricao.isAtiva() && cadastrada.isAtiva() && mesmoParticipante)) {
+                throw new RegraNegocioException("Identificador ou inscrição ativa duplicada.");
+            }
+        }
     }
 
     // Retira a inscrição da lista interna. O estado da inscrição é controlado por Inscricao.cancelar.

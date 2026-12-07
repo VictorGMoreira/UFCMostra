@@ -23,6 +23,12 @@ public class Avaliacao {
     // Package-private: só o Avaliador cria avaliações
     Avaliacao(int id, Trabalho trabalho, Avaliador avaliador,
               double nota, String parecer) {
+        this(id, trabalho, avaliador, nota, parecer, LocalDate.now());
+    }
+
+    // Package-private: usado ao recarregar uma avaliação já salva
+    Avaliacao(int id, Trabalho trabalho, Avaliador avaliador,
+              double nota, String parecer, LocalDate data) {
         if (trabalho == null) {
             throw new DadosInvalidosException("Trabalho é obrigatório.");
         }
@@ -42,7 +48,7 @@ public class Avaliacao {
         this.avaliador = avaliador;
         this.nota = nota;
         this.parecer = parecer;
-        this.data = LocalDate.now();
+        this.data = (data == null) ? LocalDate.now() : data;
     }
 
     public int getId() { return id; }

@@ -28,3 +28,6 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+# Dados locais da aplicação
+/ufconecta-dados.txt
+/ufconecta-dados.txt.*

@@ -1,5 +1,8 @@
 package ufconecta.servico;
 
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -15,7 +18,9 @@ public class MostraService {
     private final Repositorio<String, Participante> participantes = new RepositorioEmMemoria<>();
     private final Repositorio<Integer, Avaliador> avaliadores = new RepositorioEmMemoria<>();
     private final Repositorio<Integer, Inscricao> inscricoes = new RepositorioEmMemoria<>();
+    private final List<Certificado> certificados = new ArrayList<>();
     private int proximaInscricao = 1;
+    private int proximoCertificado = 1;
 
     public Evento getEvento() {
         return evento;
@@ -147,5 +152,110 @@ public class MostraService {
         return trabalho.getEdicao().listarAtividades().stream()
                 .filter(Apresentacao.class::isInstance).map(Apresentacao.class::cast)
                 .filter(a -> !a.isCancelada() && a.getTrabalhos().contains(trabalho)).toList();
+    }
+
+    // ---------- Restauração (usada pelo pacote persistencia) ----------
+
+    public List<Inscricao> listarInscricoes() {
+        return inscricoes.listar();
+    }
+
+    // Registra uma inscrição já existente e garante que o próximo ID continue livre
+    public void restaurarInscricao(Inscricao inscricao) {
+        inscricoes.cadastrar(inscricao.getId(), inscricao);
+        proximaInscricao = Math.max(proximaInscricao, inscricao.getId() + 1);
+    }
+
+    public void restaurarCertificado(Certificado certificado) {
+        certificados.add(certificado);
+        proximoCertificado = Math.max(proximoCertificado, certificado.getNumero() + 1);
+    }
+
+    // ---------- Certificados ----------
+
+    // Marca a presença de um inscrito; sem presença não há certificado de participante
+    public void registrarPresenca(int inscricaoId) {
+        inscricoes.buscar(inscricaoId).registrarPresenca();
+    }
+
+    // Emite os certificados de uma atividade: inscritos presentes e palestrantes.
+    // Chamar de novo não duplica: só devolve os certificados novos.
+    public List<Certificado> emitirCertificados(int ano, int atividadeId) {
+        Atividade atividade = buscarAtividade(ano, atividadeId);
+        if (atividade.isCancelada()) {
+            throw new RegraNegocioException("Atividade cancelada não gera certificados.");
+        }
+        Edicao edicao = atividade.getEdicao();
+        double horas = Duration.between(atividade.getHoraInicio(), atividade.getHoraFim()).toMinutes() / 60.0;
+        String referencia = atividade.getTipo() + ": " + atividade.getTitulo();
+        List<Certificado> emitidos = new ArrayList<>();
+        for (Inscricao inscricao : atividade.getInscricoes()) {
+            if (inscricao.isAtiva() && inscricao.isPresente()) {
+                emitir(inscricao.getParticipante(), edicao, referencia, horas, emitidos);
+            }
+        }
+        for (Palestrante palestrante : atividade.getPalestrantes()) {
+            emitir(palestrante, edicao, referencia, horas, emitidos);
+        }
+        return emitidos;
+    }
+
+    // Certificado de autoria: todos os autores de um trabalho aprovado
+    public List<Certificado> emitirCertificadosTrabalho(int ano, int trabalhoId) {
+        Trabalho trabalho = buscarTrabalho(ano, trabalhoId);
+        if (!trabalho.isAprovado()) {
+            throw new RegraNegocioException("Só trabalhos aprovados geram certificado de autoria.");
+        }
+        List<Certificado> emitidos = new ArrayList<>();
+        for (Participante autor : trabalho.getAutores()) {
+            emitir(autor, trabalho.getEdicao(), "Trabalho: " + trabalho.getTitulo(), 0, "Autor", emitidos);
+        }
+        return emitidos;
+    }
+
+    // Certificado de avaliador: precisa ter ao menos uma avaliação na edição
+    public Certificado emitirCertificadoAvaliador(int avaliadorId, int ano) {
+        Avaliador avaliador = buscarAvaliador(avaliadorId);
+        Edicao edicao = buscarEdicao(ano);
+        long feitas = avaliador.getAvaliacoes().stream()
+                .filter(a -> a.getTrabalho().getEdicao() == edicao).count();
+        if (feitas == 0) {
+            throw new RegraNegocioException("O avaliador não avaliou trabalhos nesta edição.");
+        }
+        List<Certificado> emitidos = new ArrayList<>();
+        emitir(avaliador, edicao, "Avaliação de " + feitas + " trabalho(s)", 0, emitidos);
+        if (emitidos.isEmpty()) {
+            throw new RegraNegocioException("Certificado já emitido.");
+        }
+        return emitidos.get(0);
+    }
+
+    // Certificados já emitidos para uma pessoa, pelo e-mail (vale para qualquer Certificavel)
+    public List<Certificado> consultarCertificados(String email) {
+        return certificados.stream()
+                .filter(c -> c.getTitular().getEmailCertificado().equalsIgnoreCase(email)).toList();
+    }
+
+    public List<Certificado> listarCertificados() {
+        return new ArrayList<>(certificados);
+    }
+
+    // Cria o certificado só se ainda não existir um igual
+    private void emitir(Certificavel titular, Edicao edicao, String referencia, double horas,
+                        List<Certificado> emitidos) {
+        emitir(titular, edicao, referencia, horas, titular.getPapelCertificado(), emitidos);
+    }
+
+    private void emitir(Certificavel titular, Edicao edicao, String referencia, double horas,
+                        String papel, List<Certificado> emitidos) {
+        for (Certificado existente : certificados) {
+            if (existente.mesmoQue(titular, edicao, referencia)) {
+                return;
+            }
+        }
+        Certificado novo = new Certificado(proximoCertificado++, titular, edicao, referencia,
+                horas, LocalDate.now(), papel);
+        certificados.add(novo);
+        emitidos.add(novo);
     }
 }

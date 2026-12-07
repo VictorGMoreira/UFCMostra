@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -eu
 
+temporario=$(mktemp -d)
+trap 'rm -rf -- "$temporario"' EXIT
+
 # Confere se o programa continua aceitando comandos depois de um erro.
-saida=$(java -cp "${1:-out}" Main <<'COMANDOS'
+saida=$(java -cp "${1:-out}" Main "$temporario/dados.txt" <<'COMANDOS'
 trabalho
 2030
 99

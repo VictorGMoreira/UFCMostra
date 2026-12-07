@@ -1,6 +1,6 @@
 # UFConecta
 
-Sistema de gestão dos Encontros Universitários da UFC. A entrega da Sprint 2 usa o terminal e guarda os registros em memória durante a execução.
+Sistema de gestão dos Encontros Universitários da UFC. A versão atual usa o terminal e recupera os registros de um arquivo de texto ao iniciar.
 
 ## Executar e testar
 
@@ -22,6 +22,10 @@ javac -encoding UTF-8 -d out (Get-ChildItem src,tests -Recurse -Filter *.java).F
 java -cp out Main
 java -cp out Sprint2Test
 ```
+
+## Arquivo de dados
+
+O terminal salva em `ufconecta-dados.txt` na pasta de execução. Para usar outro arquivo, passe seu caminho ao iniciar, por exemplo, `java -cp out Main dados/teste.txt`. Se o arquivo ainda não existir, o terminal começa com os cadastros vazios.
 
 ## Demonstrar a Sprint 2
 
