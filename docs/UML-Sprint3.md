@@ -1,6 +1,6 @@
 # UML da Sprint 3
 
-O diagrama mostra as abas de trabalhos, avaliações e programação, e como elas usam a persistência. As relações entre edições, atividades, inscrições, autorias e avaliações continuam descritas no [UML da Sprint 2](UML-Sprint2.md).
+O diagrama mostra como as abas da janela principal usam o serviço e a persistência. As relações entre edições, atividades, inscrições, autorias e avaliações continuam descritas no [UML da Sprint 2](UML-Sprint2.md).
 
 ```mermaid
 classDiagram
@@ -20,6 +20,15 @@ classDiagram
         <<interface>>
     }
     class Certificado
+    class Main
+    class JanelaPrincipal
+    class Atualizavel {
+        <<interface>>
+        +atualizar()
+    }
+    class PainelEdicoesAtividades
+    class PainelParticipantes
+    class PainelInscricoes
     class DemonstracaoSwing
     class Terminal
 
@@ -28,10 +37,21 @@ classDiagram
     PainelMostra <|-- PainelAvaliacoes
     PainelMostra <|-- PainelProgramacao
     PainelMostra --> MostraService
-    DemonstracaoSwing ..> PainelTrabalhos
-    DemonstracaoSwing ..> PainelAvaliacoes
-    DemonstracaoSwing ..> PainelProgramacao
-    DemonstracaoSwing ..> Armazenamento
+    Main ..> JanelaPrincipal
+    Main ..> Terminal
+    DemonstracaoSwing ..> JanelaPrincipal
+    JFrame <|-- JanelaPrincipal
+    JanelaPrincipal --> MostraService
+    JanelaPrincipal ..> Armazenamento
+    JanelaPrincipal --> PainelEdicoesAtividades
+    JanelaPrincipal --> PainelParticipantes
+    JanelaPrincipal --> PainelInscricoes
+    JanelaPrincipal --> PainelTrabalhos
+    JanelaPrincipal --> PainelAvaliacoes
+    JanelaPrincipal --> PainelProgramacao
+    PainelEdicoesAtividades ..|> Atualizavel
+    PainelParticipantes ..|> Atualizavel
+    PainelInscricoes ..|> Atualizavel
     Terminal ..> Armazenamento
     Armazenamento ..> MostraService
     MostraService --> Certificado
@@ -41,4 +61,4 @@ classDiagram
     Palestrante ..|> Certificavel
 ```
 
-As três abas recebem a mesma instância de `MostraService` da janela. Após uma operação que muda os registros, a aba chama a ação de salvamento fornecida pela janela. A validação de cada operação continua no serviço ou nas classes de domínio.
+As seis abas recebem a mesma instância de `MostraService` da janela. Após uma operação que muda os registros, a aba chama a ação de salvamento fornecida pela janela. As abas de cadastro e inscrições atualizam suas tabelas ao serem selecionadas. A validação de cada operação continua no serviço ou nas classes de domínio.

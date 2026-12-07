@@ -1,6 +1,6 @@
 # UFConecta
 
-Sistema de gestão dos Encontros Universitários da UFC. A versão atual usa o terminal e recupera os registros de um arquivo de texto ao iniciar.
+Sistema de gestão dos Encontros Universitários da UFC. A versão atual abre a interface Swing e recupera os registros de um arquivo de texto ao iniciar.
 
 ## Executar e testar
 
@@ -23,9 +23,11 @@ java -cp out Main
 java -cp out Sprint2Test
 ```
 
+Para usar o menu de texto, rode `java -cp out Main --terminal`. Os comandos de presença e certificados estão disponíveis nesse modo.
+
 ## Arquivo de dados
 
-O terminal salva em `ufconecta-dados.txt` na pasta de execução. Para usar outro arquivo, passe seu caminho ao iniciar, por exemplo, `java -cp out Main dados/teste.txt`. Se o arquivo ainda não existir, o terminal começa com os cadastros vazios.
+A interface gráfica e o terminal salvam em `ufconecta-dados.txt` na pasta de execução. Para escolher outro arquivo, use `java -cp out Main dados/teste.txt` para o Swing ou `java -cp out Main --terminal dados/teste.txt` para o terminal. Se o arquivo ainda não existir, a aplicação começa com os cadastros vazios. Feche uma interface antes de abrir a outra com o mesmo arquivo.
 
 ## Demonstrar a Sprint 2
 
@@ -42,19 +44,15 @@ Consulte o [diagrama UML da Sprint 2](docs/UML-Sprint2.md).
 
 O [enunciado original](docs/UFCMostra.pdf) e a [versão anterior do diagrama](docs/UFCMostraDiagrama_editavel.drawio.pdf) também estão disponíveis em `docs`.
 
-## Demonstrar as abas Swing de trabalhos, avaliações e programação
+## Demonstrar a Sprint 3 pelo Swing
 
-No IntelliJ, execute `DemonstracaoSwing`. Para experimentar com dados já cadastrados, use o mesmo arquivo de dados do `Main` e feche o terminal antes de abrir o Swing. Na linha de comando, indique o arquivo ao executar cada interface:
+No IntelliJ, execute `Main`.
 
-```text
-java -cp out Main dados/teste.txt
-java -cp out ufconecta.ui.swing.DemonstracaoSwing dados/teste.txt
-```
+1. Em **Edições e atividades**, crie uma edição e uma atividade da modalidade Apresentação. Anote o ano e o ID da sessão.
+2. Em **Participantes**, cadastre um estudante como autor e um professor como avaliador. Em **Inscrições**, selecione o estudante e a atividade e clique em **Inscrever**.
+3. Em **Trabalhos**, informe ano, ID, título, resumo, área e ID do autor. Clique em **Submeter**.
+4. Em **Avaliações**, cadastre o professor como avaliador. Informe o ano e os IDs do trabalho e do avaliador. Atribua o avaliador, registre nota e parecer e defina o resultado.
+5. Em **Programação**, informe o ano e os IDs da sessão e do trabalho. Clique em **Agendar** e consulte a programação.
+6. Feche e reabra a aplicação com o mesmo arquivo. Confira a inscrição, o trabalho, a média e a sessão.
 
-1. Pelo terminal, cadastre uma edição, uma atividade da modalidade Apresentação, um autor e um professor. Saia com `sair`.
-2. Em **Trabalhos**, informe ano, ID, título, resumo, área e ID do autor. Clique em **Submeter**.
-3. Em **Avaliações**, cadastre o professor como avaliador. Informe o ano e os IDs do trabalho e do avaliador. Atribua o avaliador, informe nota e parecer, registre a avaliação e defina o resultado.
-4. Em **Programação**, informe ano e IDs da sessão e do trabalho. Clique em **Agendar** e consulte a programação.
-5. Feche e reabra o Swing com o mesmo arquivo. Confira o trabalho, a média e a sessão.
-
-Rode `java -Djava.awt.headless=true -cp out Pessoa3SwingTest` para testar os botões e a recuperação dos dados sem abrir uma janela. A janela principal pode incorporar as três abas passando o mesmo `MostraService` e a mesma ação de salvamento aos três painéis. A relação entre as classes está no [UML da Sprint 3](docs/UML-Sprint3.md).
+Rode `java -Djava.awt.headless=true -cp out Pessoa3SwingTest` para verificar os botões de trabalhos, avaliações e programação e a recuperação dos dados. O [UML da Sprint 3](docs/UML-Sprint3.md) descreve como as seis abas usam o mesmo serviço.
