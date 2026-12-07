@@ -41,3 +41,20 @@ A inscrição fica disponível nas atividades ativas com vagas, dentro do perío
 Consulte o [diagrama UML da Sprint 2](docs/UML-Sprint2.md).
 
 O [enunciado original](docs/UFCMostra.pdf) e a [versão anterior do diagrama](docs/UFCMostraDiagrama_editavel.drawio.pdf) também estão disponíveis em `docs`.
+
+## Demonstrar as abas Swing de trabalhos, avaliações e programação
+
+No IntelliJ, execute `DemonstracaoSwing`. Para experimentar com dados já cadastrados, use o mesmo arquivo de dados do `Main` e feche o terminal antes de abrir o Swing. Na linha de comando, indique o arquivo ao executar cada interface:
+
+```text
+java -cp out Main dados/teste.txt
+java -cp out ufconecta.ui.swing.DemonstracaoSwing dados/teste.txt
+```
+
+1. Pelo terminal, cadastre uma edição, uma atividade da modalidade Apresentação, um autor e um professor. Saia com `sair`.
+2. Em **Trabalhos**, informe ano, ID, título, resumo, área e ID do autor. Clique em **Submeter**.
+3. Em **Avaliações**, cadastre o professor como avaliador. Informe o ano e os IDs do trabalho e do avaliador. Atribua o avaliador, informe nota e parecer, registre a avaliação e defina o resultado.
+4. Em **Programação**, informe ano e IDs da sessão e do trabalho. Clique em **Agendar** e consulte a programação.
+5. Feche e reabra o Swing com o mesmo arquivo. Confira o trabalho, a média e a sessão.
+
+Rode `java -Djava.awt.headless=true -cp out Pessoa3SwingTest` para testar os botões e a recuperação dos dados sem abrir uma janela. A janela principal pode incorporar as três abas passando o mesmo `MostraService` e a mesma ação de salvamento aos três painéis. A relação entre as classes está no [UML da Sprint 3](docs/UML-Sprint3.md).
