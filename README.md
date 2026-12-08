@@ -1,58 +1,78 @@
 # UFConecta
 
-Sistema de gestão dos Encontros Universitários da UFC. A versão atual abre a interface Swing e recupera os registros de um arquivo de texto ao iniciar.
+Sistema Java para organizar os Encontros Universitários da UFC. A aplicação reúne cadastros, inscrições, trabalhos acadêmicos, avaliações e programação. A janela principal usa Swing e os dados são recuperados ao reiniciar.
 
-## Executar e testar
+**Documentação** — [Diagrama de classes final em PDF](docs/UFCMostraFinalDiagram.drawio.pdf) · [Integração da Sprint 3](docs/UML-Sprint3.md) · [Enunciado do trabalho](docs/UFCMostra.pdf)
 
-Use um JDK 21 ou posterior. No IntelliJ, configure o SDK do projeto e execute `Main` ou `Sprint2Test`. Pelo terminal, na raiz do projeto:
+## Compilar e executar
+
+Use um **JDK 21 ou posterior**. O projeto usa apenas bibliotecas do Java. Para abrir a janela Swing, execute em um ambiente com interface gráfica.
+
+**IntelliJ IDEA.** Abra a pasta do projeto, selecione o JDK em **File → Project Structure → Project SDK** e execute a classe `Main`, em `src/Main.java`.
+
+**Linux, macOS ou Git Bash.** Na raiz do repositório, rode:
 
 ```bash
 mkdir -p out
 javac -encoding UTF-8 -d out $(find src tests -name '*.java')
 java -cp out Main
-java -cp out Sprint2Test
-bash tests/testar-terminal.sh out
 ```
 
-No PowerShell:
+**Windows PowerShell.** Na raiz do repositório, rode:
 
 ```powershell
 New-Item -ItemType Directory -Force out | Out-Null
 javac -encoding UTF-8 -d out (Get-ChildItem src,tests -Recurse -Filter *.java).FullName
 java -cp out Main
-java -cp out Sprint2Test
 ```
 
-Para usar o menu de texto, rode `java -cp out Main --terminal`. Os comandos de presença e certificados estão disponíveis nesse modo.
+Para abrir o modo de texto, execute `java -cp out Main --terminal`. Digite `ajuda` para listar os comandos e `sair` para encerrar.
 
-## Arquivo de dados
+## Funcionalidades
 
-A interface gráfica e o terminal salvam em `ufconecta-dados.txt` na pasta de execução. Para escolher outro arquivo, use `java -cp out Main dados/teste.txt` para o Swing ou `java -cp out Main --terminal dados/teste.txt` para o terminal. Se o arquivo ainda não existir, a aplicação começa com os cadastros vazios. Feche uma interface antes de abrir a outra com o mesmo arquivo.
+| Onde | O que é possível fazer |
+|---|---|
+| **Edições e atividades** | Cadastrar edições e gerenciar palestras, oficinas, mesas-redondas e sessões de apresentação. Filtrar atividades, definir vagas e período de inscrição e adicionar palestrantes. |
+| **Participantes** | Cadastrar, consultar, editar e remover estudantes e professores. Registros ainda referenciados ficam protegidos contra remoção. |
+| **Inscrições** | Inscrever participantes, consultar inscrições por pessoa ou atividade e cancelar. O sistema verifica período, vagas, cancelamento da atividade e duplicidade. |
+| **Trabalhos** | Submeter com autor responsável e coautores, consultar, editar e cancelar conforme a situação e filtrar por autor, avaliador ou situação. |
+| **Avaliações** | Cadastrar e atribuir avaliadores, registrar nota de 0 a 10 e parecer, consultar a média e definir o resultado. A aprovação exige média mínima de 7,0 após o registro de todas as avaliações atribuídas. |
+| **Programação** | Consultar a programação por data, horário, modalidade ou local. Agendar e desagendar trabalhos aprovados em sessões da mesma edição. |
+| **Presença e certificados** | No modo de texto, registrar presença, emitir certificados para inscritos presentes e palestrantes, emitir certificados de autoria de trabalhos aprovados e de avaliadores e consultar certificados por e-mail. |
 
-## Demonstrar a Sprint 2
+## Organização dos dados
 
-1. Cadastre uma edição com `nova-edicao`, uma sessão `nova-atividade` de modalidade 4 e participantes, incluindo um autor e um professor distinto.
-2. Use `inscrever` e `inscritos` para conferir a inscrição. O sistema impede duplicidade e respeita o limite de vagas.
-3. Use `submeter` com o identificador do autor responsável. Você pode informar coautores separados por vírgula.
-4. Use `novo-avaliador`, `atribuir`, `avaliar` e `avaliacoes`. Cada avaliador atribuído pode registrar uma nota de 0 a 10 com parecer. O autor de um trabalho fica impedido de avaliá-lo.
-5. Use `resultado` quando todas as avaliações estiverem registradas. A média mínima para aprovação é 7,0. Consulte por autor, avaliador ou situação.
-6. Use `agendar` para vincular o trabalho aprovado a uma sessão ativa da mesma edição. Confira com `apresentacao` e consulte `programacao` por data, horário, modalidade ou local.
+A aplicação usa por padrão o arquivo `ufconecta-dados.txt` na pasta de execução. Se ainda não houver arquivo, ela começa com a base vazia. As alterações são gravadas durante o uso. Para testar com um arquivo separado, feche uma interface antes de usar a outra com o mesmo arquivo.
 
-A inscrição fica disponível nas atividades ativas com vagas, dentro do período quando configurado com `periodo-inscricao`. Cancelar uma atividade cancela as inscrições ativas e libera o reagendamento dos trabalhos da sessão. O histórico de inscrições e autorias restringe a remoção de participantes referenciados.
+```text
+java -cp out Main dados/teste.txt
+java -cp out Main --terminal dados/teste.txt
+```
 
-Consulte o [diagrama UML da Sprint 2](docs/UML-Sprint2.md).
+O arquivo é texto UTF-8, com um cabeçalho versionado e registros separados por tabulações. Ele guarda edições, atividades, participantes, inscrições, autorias, avaliadores, avaliações, agendamentos e certificados. Os vínculos são gravados por identificador. Por exemplo, uma inscrição guarda o ID do participante e o ano e o ID da atividade. Ao abrir o programa, `Armazenamento` recria os objetos e restabelece esses vínculos. A gravação usa um arquivo temporário antes de substituir o anterior.
 
-O [enunciado original](docs/UFCMostra.pdf) e a [versão anterior do diagrama](docs/UFCMostraDiagrama_editavel.drawio.pdf) também estão disponíveis em `docs`.
+A remoção de uma atividade cancela suas inscrições. As inscrições de uma atividade removida ficam fora do arquivo de dados, pois a atividade já não pertence a uma edição.
 
-## Demonstrar a Sprint 3 pelo Swing
+## Decisões de projeto
 
-No IntelliJ, execute `Main`.
+| Decisão | Aplicação no código |
+|---|---|
+| Separar telas, regras e gravação | Os pacotes `ui` e `ui.swing` cuidam da interação. `MostraService` coordena operações, e `modelo` reúne os objetos e as regras. `persistencia` salva e recupera os dados. |
+| Compartilhar o estado entre as abas | As seis abas recebem a mesma instância de `MostraService`. Uma edição criada em uma aba pode ser consultada e usada em outra. |
+| Reaproveitar comportamentos com herança | `Atividade` concentra as regras de horário, vagas e inscrições. Suas subclasses fornecem o tipo e o resumo da modalidade. `Participante` reúne dados comuns a `Estudante` e `Professor`. |
+| Controlar mudanças pelo modelo | Campos privados e métodos como `Atividade.editar()` e `Apresentacao.adicionarTrabalho()` protegem as regras. A tela apresenta as mensagens de erro. |
+| Usar interfaces para contratos específicos | `Certificavel` fornece os dados do titular de um certificado. `Atualizavel` permite recarregar as abas que implementam o contrato. `Repositorio` define as operações de cadastro usadas pelos repositórios em memória. |
 
-1. Em **Edições e atividades**, crie uma edição e uma atividade da modalidade Apresentação. Anote o ano e o ID da sessão.
-2. Em **Participantes**, cadastre um estudante como autor e um professor como avaliador. Em **Inscrições**, selecione o estudante e a atividade e clique em **Inscrever**.
-3. Em **Trabalhos**, informe ano, ID, título, resumo, área e ID do autor. Clique em **Submeter**.
-4. Em **Avaliações**, cadastre o professor como avaliador. Informe o ano e os IDs do trabalho e do avaliador. Atribua o avaliador, registre nota e parecer e defina o resultado.
-5. Em **Programação**, informe o ano e os IDs da sessão e do trabalho. Clique em **Agendar** e consulte a programação.
-6. Feche e reabra a aplicação com o mesmo arquivo. Confira a inscrição, o trabalho, a média e a sessão.
+## Testar e demonstrar
 
-Rode `java -Djava.awt.headless=true -cp out Pessoa3SwingTest` para verificar os botões de trabalhos, avaliações e programação e a recuperação dos dados. O [UML da Sprint 3](docs/UML-Sprint3.md) descreve como as seis abas usam o mesmo serviço.
+Depois de compilar, rode:
+
+```bash
+java -cp out Sprint2Test
+java -Djava.awt.headless=true -cp out Pessoa3SwingTest
+bash tests/testar-terminal.sh out
+```
+
+Os dois primeiros comandos também podem ser usados no PowerShell ou executados pelas classes de teste no IntelliJ. O último requer Bash.
+
+Para demonstrar o fluxo pela janela, cadastre uma edição, uma sessão de apresentação, um estudante e um professor. Inscreva o estudante, submeta um trabalho, atribua o professor como avaliador e registre uma nota com parecer. Defina o resultado, agende o trabalho aprovado e feche e reabra o programa para conferir se a inscrição, a avaliação e o agendamento voltaram.
