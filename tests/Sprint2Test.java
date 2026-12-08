@@ -1,9 +1,9 @@
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
-import ufconecta.excecao.*;
-import ufconecta.modelo.*;
-import ufconecta.servico.MostraService;
+import ufcmostra.excecao.*;
+import ufcmostra.modelo.*;
+import ufcmostra.servico.MostraService;
 
 public class Sprint2Test {
     private static final LocalDate DATA = LocalDate.of(2030, 6, 10);

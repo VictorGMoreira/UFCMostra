@@ -29,5 +29,9 @@ bin/
 ### Mac OS ###
 .DS_Store
 # Dados locais da aplicação
+/ufcmostra-dados.txt
+/ufcmostra-dados.txt.*
+
+# Dados de instalações anteriores
 /ufconecta-dados.txt
 /ufconecta-dados.txt.*

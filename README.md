@@ -1,4 +1,4 @@
-# UFConecta
+# UFCMostra
 
 Sistema Java para organizar os Encontros Universitários da UFC. A aplicação reúne cadastros, inscrições, trabalhos acadêmicos, avaliações e programação. A janela principal usa Swing e os dados são recuperados ao reiniciar.
 
@@ -42,12 +42,14 @@ Para abrir o modo de texto, execute `java -cp out Main --terminal`. Digite `ajud
 
 ## Organização dos dados
 
-A aplicação usa por padrão o arquivo `ufconecta-dados.txt` na pasta de execução. Se ainda não houver arquivo, ela começa com a base vazia. As alterações são gravadas durante o uso. Para testar com um arquivo separado, feche uma interface antes de usar a outra com o mesmo arquivo.
+A aplicação usa por padrão o arquivo `ufcmostra-dados.txt` na pasta de execução. Se ainda não houver arquivo, ela começa com a base vazia. As alterações são gravadas durante o uso. Para testar com um arquivo separado, feche uma interface antes de usar a outra com o mesmo arquivo.
 
 ```text
 java -cp out Main dados/teste.txt
 java -cp out Main --terminal dados/teste.txt
 ```
+
+Para aproveitar os dados de uma instalação anterior, copie o arquivo antigo de dados para `ufcmostra-dados.txt`, se esse destino ainda estiver livre. O programa aceita o cabeçalho antigo e grava o novo no próximo salvamento.
 
 O arquivo é texto UTF-8, com um cabeçalho versionado e registros separados por tabulações. Ele guarda edições, atividades, participantes, inscrições, autorias, avaliadores, avaliações, agendamentos e certificados. Os vínculos são gravados por identificador. Por exemplo, uma inscrição guarda o ID do participante e o ano e o ID da atividade. Ao abrir o programa, `Armazenamento` recria os objetos e restabelece esses vínculos. A gravação usa um arquivo temporário antes de substituir o anterior.
 

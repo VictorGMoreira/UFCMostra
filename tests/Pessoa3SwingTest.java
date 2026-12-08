@@ -9,20 +9,20 @@ import javax.swing.JLabel;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import ufconecta.modelo.Apresentacao;
-import ufconecta.modelo.Edicao;
-import ufconecta.modelo.Estudante;
-import ufconecta.modelo.Professor;
-import ufconecta.modelo.Trabalho;
-import ufconecta.persistencia.Armazenamento;
-import ufconecta.servico.MostraService;
-import ufconecta.ui.swing.PainelAvaliacoes;
-import ufconecta.ui.swing.PainelProgramacao;
-import ufconecta.ui.swing.PainelTrabalhos;
+import ufcmostra.modelo.Apresentacao;
+import ufcmostra.modelo.Edicao;
+import ufcmostra.modelo.Estudante;
+import ufcmostra.modelo.Professor;
+import ufcmostra.modelo.Trabalho;
+import ufcmostra.persistencia.Armazenamento;
+import ufcmostra.servico.MostraService;
+import ufcmostra.ui.swing.PainelAvaliacoes;
+import ufcmostra.ui.swing.PainelProgramacao;
+import ufcmostra.ui.swing.PainelTrabalhos;
 
 public class Pessoa3SwingTest {
     public static void main(String[] args) throws Exception {
-        Path pasta = Files.createTempDirectory("ufconecta-swing");
+        Path pasta = Files.createTempDirectory("ufcmostra-swing");
         Path arquivo = pasta.resolve("dados.txt");
         try {
             SwingUtilities.invokeAndWait(() -> testarAbas(arquivo));

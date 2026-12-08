@@ -70,7 +70,7 @@ classDiagram
         +avaliar(trabalho, nota, parecer) Avaliacao
     }
     class Avaliacao
-    class UFConectaException
+    class UFCMostraException
     class DadosInvalidosException
     class RegraNegocioException
     class EntidadeNaoEncontradaException
@@ -100,9 +100,9 @@ classDiagram
     Trabalho "1" --> "0..*" Avaliacao
     Avaliacao "0..*" --> "1" Avaliador
     Apresentacao --> "0..*" Trabalho : programação
-    UFConectaException <|-- DadosInvalidosException
-    UFConectaException <|-- RegraNegocioException
-    UFConectaException <|-- EntidadeNaoEncontradaException
+    UFCMostraException <|-- DadosInvalidosException
+    UFCMostraException <|-- RegraNegocioException
+    UFCMostraException <|-- EntidadeNaoEncontradaException
 ```
 
 Cada trabalho tem um autor responsável. Uma apresentação ativa recebe trabalhos aprovados da própria edição. Cada trabalho pode ocupar até uma sessão ativa. Sessões canceladas podem manter o registro dos trabalhos que estavam associados a elas.
