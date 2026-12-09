@@ -125,6 +125,7 @@ public class Terminal {
     private void executar(String comando) {
         switch (comando) {
             case "ajuda" -> ajuda();
+            // O menu usa o ano informado também como identificador da edição.
             case "nova-edicao" -> {
                 int ano = inteiro("Ano");
                 mostra.getEvento().adicionarEdicao(new Edicao(ano, ano, data("Início"),
@@ -163,6 +164,7 @@ public class Terminal {
                     exibir(atividade);
                 }
             }
+            // O intervalo é aplicado primeiro. Se a modalidade ficar vazia, o menu exibe todos os tipos do período.
             case "filtrar-atividades" -> {
                 Edicao edicao = mostra.buscarEdicao(inteiro("Ano"));
                 String tipo = ler("Modalidade (vazio para todas)");
@@ -212,6 +214,7 @@ public class Terminal {
                             inscricao.isAtiva() ? "Ativa" : "Cancelada");
                 }
             }
+            // Conta e mostra apenas as inscrições que ainda estão ativas na atividade.
             case "inscritos" -> {
                 Atividade a = atividade();
                 System.out.println("Inscrições ativas: " + a.contarInscritos());
@@ -265,6 +268,7 @@ public class Terminal {
                 trabalho().adicionarAvaliador(avaliador());
                 sucesso();
             }
+            // Troca vírgula por ponto antes de converter a nota e repassa o parecer ao avaliador.
             case "avaliar" -> {
                 Trabalho t = trabalho();
                 Avaliador a = avaliador();
@@ -287,6 +291,7 @@ public class Terminal {
                 t.definirSituacaoFinal();
                 exibirTrabalho(t);
             }
+            // Lê os dados da sessão antes dos dados do trabalho.
             case "agendar" -> {
                 sessao().adicionarTrabalho(trabalho());
                 sucesso();
@@ -438,6 +443,7 @@ public class Terminal {
     }
 
     //
+    // Usa o mesmo formato de saída nos comandos que retornam listas de trabalhos.
     private void exibirTrabalhos(List<Trabalho> trabalhos) {
         for (Trabalho trabalho : trabalhos) {
             exibirTrabalho(trabalho);
@@ -455,6 +461,7 @@ public class Terminal {
     }
 
     // Victor:
+    // Mostra o rótulo, lê a linha inteira e remove espaços das extremidades.
     private String ler(String rotulo) {
         System.out.println(rotulo + ":");
         return entrada.nextLine().trim();

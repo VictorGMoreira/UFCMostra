@@ -13,12 +13,15 @@ import ufcmostra.modelo.*;
 import ufcmostra.repositorio.Repositorio;
 import ufcmostra.repositorio.RepositorioEmMemoria;
 
+// Coordena operações do evento para que o terminal e as telas consultem e alterem os mesmos cadastros.
 public class MostraService {
     private final Evento evento = new Evento("UFCMostra", "Encontros Universitários da UFC");
+    // Cada cadastro usa o contrato Repositorio. Os participantes têm ID de texto, e os demais usam inteiros.
     private final Repositorio<String, Participante> participantes = new RepositorioEmMemoria<>();
     private final Repositorio<Integer, Avaliador> avaliadores = new RepositorioEmMemoria<>();
     private final Repositorio<Integer, Inscricao> inscricoes = new RepositorioEmMemoria<>();
     private final List<Certificado> certificados = new ArrayList<>();
+    // Mantém o próximo identificador disponível para uma nova inscrição.
     private int proximaInscricao = 1;
     private int proximoCertificado = 1;
 
@@ -26,6 +29,7 @@ public class MostraService {
         return evento;
     }
 
+    // Converte a ausência de uma edição em erro para que as operações seguintes não recebam null.
     public Edicao buscarEdicao(int ano) {
         Edicao edicao = evento.buscarEdicao(ano);
         if (edicao == null) {
@@ -34,12 +38,14 @@ public class MostraService {
         return edicao;
     }
 
+    // O número da atividade é procurado apenas na edição indicada pelo ano.
     public Atividade buscarAtividade(int ano, int id) {
         return buscarEdicao(ano).listarAtividades().stream()
                 .filter(a -> a.getId() == id).findFirst()
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Atividade inexistente: " + id));
     }
 
+    // Usa o ID do próprio participante como chave no cadastro.
     public void cadastrarParticipante(Participante participante) {
         participantes.cadastrar(participante.getId(), participante);
     }
@@ -52,6 +58,7 @@ public class MostraService {
         return participantes.listar();
     }
 
+    // Preserva os vínculos existentes com inscrições, trabalhos e avaliadores antes de remover a pessoa.
     public void removerParticipante(String id) {
         Participante participante = buscarParticipante(id);
         if (inscricoes.listar().stream().anyMatch(i -> i.getParticipante().equals(participante))
@@ -62,24 +69,29 @@ public class MostraService {
         participantes.remover(id);
     }
 
+    // Busca os dois objetos, cria a inscrição e pede à atividade que valide e aceite a inscrição.
     public Inscricao inscrever(String participanteId, int ano, int atividadeId) {
         Atividade atividade = buscarAtividade(ano, atividadeId);
         Inscricao inscricao = new Inscricao(proximaInscricao, buscarParticipante(participanteId), atividade);
         atividade.adicionarInscricao(inscricao);
+        // Registra a inscrição no cadastro geral e avança o ID depois da aceitação pela atividade.
         inscricoes.cadastrar(proximaInscricao++, inscricao);
         return inscricao;
     }
 
+    // Mantém a inscrição no cadastro para consulta do histórico e muda seu estado para cancelada.
     public void cancelarInscricao(int id) {
         inscricoes.buscar(id).cancelar();
     }
 
+    // Filtra o cadastro geral pelas inscrições do participante, incluindo as canceladas.
     public List<Inscricao> consultarInscricoes(String participanteId) {
         Participante participante = buscarParticipante(participanteId);
         return inscricoes.listar().stream()
                 .filter(i -> i.getParticipante().equals(participante)).toList();
     }
 
+    // Somente um professor cadastrado pode receber o papel de avaliador, uma vez por professor.
     public Avaliador cadastrarAvaliador(int id, String professorId) {
         if (!(buscarParticipante(professorId) instanceof Professor professor)) {
             throw new DadosInvalidosException("Somente professores podem ser avaliadores.");
@@ -96,6 +108,7 @@ public class MostraService {
         return avaliadores.buscar(id);
     }
 
+    // Mantém o cadastro enquanto o avaliador estiver ligado a algum trabalho.
     public void removerAvaliador(int id) {
         if (!buscarAvaliador(id).listarTrabalhosAtribuidos().isEmpty()) {
             throw new RegraNegocioException("Avaliador possui trabalhos atribuídos.");
@@ -107,6 +120,7 @@ public class MostraService {
         return avaliadores.listar();
     }
 
+    // Resolve o ano e os IDs de autoria. O construtor de Trabalho valida e registra a submissão na edição.
     public Trabalho submeter(int ano, int id, String titulo, String resumo, String area,
                              String responsavel, List<String> coautores) {
         Edicao edicao = buscarEdicao(ano);
@@ -115,26 +129,32 @@ public class MostraService {
         return new Trabalho(id, titulo, resumo, area, edicao, autor, demais);
     }
 
+    // Usa ano e ID porque a identificação do trabalho é verificada dentro da edição.
     public Trabalho buscarTrabalho(int ano, int id) {
         return buscarEdicao(ano).getTrabalhos().stream()
                 .filter(t -> t.getId() == id).findFirst()
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Trabalho inexistente: " + id));
     }
 
+    // Reúne em uma única lista os trabalhos de todas as edições.
     public List<Trabalho> trabalhos() {
         return evento.getEdicoes().stream().flatMap(e -> e.getTrabalhos().stream()).toList();
     }
 
+    // Consulta tanto autorias principais quanto coautorias.
     public List<Trabalho> trabalhosPorAutor(String id) {
         Participante autor = buscarParticipante(id);
         return trabalhos().stream().filter(t -> t.temAutor(autor)).toList();
     }
 
+    // Compara a situação ignorando diferenças entre maiúsculas e minúsculas.
     public List<Trabalho> trabalhosPorSituacao(String situacao) {
         return trabalhos().stream().filter(t -> t.getSituacao().equalsIgnoreCase(situacao)).toList();
     }
 
+    // Cada opção ordena os resultados sem alterar a ordem das atividades guardadas na edição.
     public List<Atividade> programacao(int ano, String criterio) {
+        // A ordem cronológica usa a data primeiro e o horário de início para desempatar.
         Comparator<Atividade> cronologica = Comparator.comparing(Atividade::getData)
                 .thenComparing(Atividade::getHoraInicio);
         Comparator<Atividade> ordenacao = switch (criterio.toLowerCase(Locale.ROOT)) {
@@ -148,6 +168,7 @@ public class MostraService {
         return buscarEdicao(ano).listarAtividades().stream().sorted(ordenacao).toList();
     }
 
+    // Procura sessões ativas na edição do trabalho e mantém as que já o têm na lista.
     public List<Apresentacao> apresentacoes(Trabalho trabalho) {
         return trabalho.getEdicao().listarAtividades().stream()
                 .filter(Apresentacao.class::isInstance).map(Apresentacao.class::cast)

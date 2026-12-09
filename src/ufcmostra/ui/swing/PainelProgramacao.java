@@ -8,12 +8,14 @@ import ufcmostra.modelo.Atividade;
 import ufcmostra.modelo.Trabalho;
 import ufcmostra.servico.MostraService;
 
+// Aba que consulta atividades por edição e gerencia o agendamento de trabalhos.
 public class PainelProgramacao extends PainelMostra {
     private final JTextField ano = campo("Ano da edição");
     private final JTextField sessaoId = campo("ID da sessão");
     private final JTextField trabalhoId = campo("ID do trabalho");
     private final JTextField ordem = campo("Ordenação (data, horario, modalidade ou local)");
 
+    // A consulta começa com data como ordem padrão. Os botões usam os campos do formulário.
     public PainelProgramacao(MostraService mostra, Runnable salvar) {
         super(mostra, salvar);
         ordem.setText("data");
@@ -23,6 +25,7 @@ public class PainelProgramacao extends PainelMostra {
         botao("Desagendar", () -> desagendar());
     }
 
+    // Exibe as atividades na ordem pedida ao serviço e lista os trabalhos de cada sessão ativa.
     private void listar() {
         StringBuilder dados = new StringBuilder();
         for (Atividade atividade : mostra.programacao(numero(ano), texto(ordem))) {
@@ -36,6 +39,7 @@ public class PainelProgramacao extends PainelMostra {
         mostrar(dados.length() == 0 ? "Nenhuma atividade na programação." : dados.toString());
     }
 
+    // Busca as sessões ativas do trabalho escolhido pelo ano e pelo ID.
     private void consultarApresentacao() {
         Trabalho trabalho = mostra.buscarTrabalho(numero(ano), numero(trabalhoId));
         List<Apresentacao> sessoes = mostra.apresentacoes(trabalho);
@@ -46,6 +50,7 @@ public class PainelProgramacao extends PainelMostra {
         mostrar(sessoes.isEmpty() ? dados + "\nSem apresentação agendada." : dados.toString());
     }
 
+    // A sessão valida o trabalho antes da inclusão. Depois, a aba atualiza a consulta e solicita a gravação.
     private void agendar() {
         Apresentacao sessao = buscarSessao();
         sessao.adicionarTrabalho(mostra.buscarTrabalho(numero(ano), numero(trabalhoId)));
@@ -53,6 +58,7 @@ public class PainelProgramacao extends PainelMostra {
         salvarAlteracao();
     }
 
+    // Retira o trabalho da sessão escolhida e mostra os agendamentos restantes.
     private void desagendar() {
         Apresentacao sessao = buscarSessao();
         sessao.removerTrabalho(mostra.buscarTrabalho(numero(ano), numero(trabalhoId)));
@@ -60,6 +66,7 @@ public class PainelProgramacao extends PainelMostra {
         salvarAlteracao();
     }
 
+    // O ID precisa identificar uma atividade da modalidade Apresentacao.
     private Apresentacao buscarSessao() {
         Atividade atividade = mostra.buscarAtividade(numero(ano), numero(sessaoId));
         if (atividade instanceof Apresentacao sessao) {

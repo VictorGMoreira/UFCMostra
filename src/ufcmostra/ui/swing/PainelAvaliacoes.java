@@ -6,6 +6,7 @@ import ufcmostra.modelo.Avaliador;
 import ufcmostra.modelo.Trabalho;
 import ufcmostra.servico.MostraService;
 
+// Aba que reúne cadastro de avaliadores, atribuições, avaliações e consulta do resultado.
 public class PainelAvaliacoes extends PainelMostra {
     private final JTextField ano = campo("Ano da edição");
     private final JTextField trabalhoId = campo("ID do trabalho");
@@ -14,6 +15,7 @@ public class PainelAvaliacoes extends PainelMostra {
     private final JTextField nota = campo("Nota (0 a 10)");
     private final JTextField parecer = campo("Parecer");
 
+    // Liga os botões às ações e usa os campos da aba para identificar trabalhos e avaliadores.
     public PainelAvaliacoes(MostraService mostra, Runnable salvar) {
         super(mostra, salvar);
         botao("Cadastrar avaliador", () -> cadastrar());
@@ -29,6 +31,7 @@ public class PainelAvaliacoes extends PainelMostra {
         return mostra.buscarTrabalho(numero(ano), numero(trabalhoId));
     }
 
+    // Usa o ID do professor cadastrado para criar um avaliador com o identificador informado.
     private void cadastrar() {
         Avaliador avaliador = mostra.cadastrarAvaliador(numero(avaliadorId), texto(professorId));
         mostrar(avaliador.toString());
@@ -43,12 +46,14 @@ public class PainelAvaliacoes extends PainelMostra {
         mostrar(dados.length() == 0 ? "Nenhum avaliador cadastrado." : dados.toString());
     }
 
+    // A lista é atualizada após o serviço aceitar a remoção.
     private void remover() {
         mostra.removerAvaliador(numero(avaliadorId));
         listar();
         salvarAlteracao();
     }
 
+    // Liga o avaliador selecionado ao trabalho antes que ele possa registrar nota e parecer.
     private void atribuir() {
         Trabalho trabalho = buscarTrabalho();
         trabalho.adicionarAvaliador(mostra.buscarAvaliador(numero(avaliadorId)));
@@ -56,6 +61,7 @@ public class PainelAvaliacoes extends PainelMostra {
         salvarAlteracao();
     }
 
+    // Aceita ponto ou vírgula na nota digitada. A escala e o parecer são validados no modelo.
     private void avaliar() {
         Trabalho trabalho = buscarTrabalho();
         Avaliador avaliador = mostra.buscarAvaliador(numero(avaliadorId));
@@ -65,6 +71,7 @@ public class PainelAvaliacoes extends PainelMostra {
         salvarAlteracao();
     }
 
+    // O trabalho confere as avaliações atribuídas e determina sua situação final.
     private void definirResultado() {
         Trabalho trabalho = buscarTrabalho();
         trabalho.definirSituacaoFinal();
@@ -72,6 +79,7 @@ public class PainelAvaliacoes extends PainelMostra {
         salvarAlteracao();
     }
 
+    // Exibe os avaliadores, as notas e os pareceres. A média só aparece se já houver notas.
     private void mostrarAvaliacoes(Trabalho trabalho) {
         StringBuilder dados = new StringBuilder(linhaTrabalho(trabalho));
         dados.append("\nAvaliadores atribuídos: ").append(trabalho.getAvaliadores());
